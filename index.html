@@ -152,7 +152,7 @@ function body() {
 }
 
 function clients() {
-  const cols = analyse().filter(c => c.cat).slice(0, 4);
+  const cols = analyse().filter(c => c.cat).slice(0, 6);
   $('#body').innerHTML = `<div class="tools"><input id="q" type="search" placeholder="Search any field" value="${esc(S.q)}" aria-label="Search clients">
   ${cols.map(c => `<select data-c="${esc(c.name)}" aria-label="Filter by ${esc(c.name)}"><option value="">${esc(c.name)}: all</option>${c.uniq.map(v => `<option ${S.f[c.name] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`).join('')}</div><div class="tablebox" id="tb"></div>`;
   $('#q').oninput = e => { S.q = e.target.value; rows(); };

@@ -21,6 +21,10 @@ The `Clients` tab is the master list. Other tabs are matched to it by client nam
 
 Only the tabs listed in `SOURCES` are ever read. Tabs like `BMS info` (mso keys, IPs, emails, phone numbers) are never exposed.
 
+## Client status
+
+Status is worked out from the `Clients` tab. A client is **Deactive** if its name is crossed out (strikethrough) or it has no updated patch version (blank or NA). Everything else is **Active**. It is read-only in the app, so change it in the sheet.
+
 ## Editing
 
 Changing a field writes to the tab that owns it, for example Active count goes to `Client Base`. Only changed fields are written. A client's name can't be edited here, because the name links the tabs. There is no delete in the app, so removing a client stays a manual step in the sheet.
