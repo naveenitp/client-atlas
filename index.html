@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client estate</title>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F5F6F3;--card:#fff;--ink:#1B2422;--mute:#66726E;--line:#D8DDD7;--teal:#0F6B63;--teal-soft:#DCEBE8;--red:#B23A48;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--paper:#141A19;--card:#1C2423;--ink:#E8EEEC;--mute:#93A29E;--line:#2C3735;--teal:#4DB6A9;--teal-soft:#21403C;--red:#E07A86;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 20px 80px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+h1{margin:0;font-size:32px;line-height:1.1;letter-spacing:-.02em}
+.sub{margin:4px 0 0;color:var(--mute)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);padding:7px 14px;border-radius:6px}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.danger{color:var(--red)}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin:24px 0 20px}
+.tabs button{background:none;border:0;padding:8px 0;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--ink);border-color:var(--teal);font-weight:700}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tools input,.tools select,.field input,.field textarea,.conn input{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:8px 10px;min-width:0}
+.tools input{flex:1 1 220px}
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+th{font-weight:500;color:var(--mute);font-size:13px}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--teal-soft)}
+tbody tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+.strip{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;background:var(--card);margin-bottom:28px}
+.strip div{flex:1 1 150px;padding:16px 20px;border-right:1px solid var(--line)}
+.strip div:last-child{border-right:0}
+.strip b{display:block;font-size:26px;line-height:1.2}
+.strip span{color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px 36px}
+.grid h3{margin:0 0 10px;font-size:15px}
+.bar{display:grid;grid-template-columns:minmax(80px,38%) 1fr 28px;gap:10px;align-items:center;width:100%;background:none;border:0;padding:4px 0;text-align:left}
+.bar i{display:block;height:10px;background:var(--teal);border-radius:2px;min-width:3px}
+.bar:hover i{background:var(--ink)}
+.bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar em{font-style:normal;color:var(--mute);text-align:right}
+#drawer{position:fixed;inset:0 0 0 auto;width:min(460px,100%);background:var(--card);border-left:1px solid var(--line);padding:24px;overflow-y:auto;transform:translateX(100%);transition:transform .2s;z-index:5}
+#drawer.open{transform:none}
+#drawer h2{margin:0 0 16px;font-size:22px}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+.field input,.field textarea{width:100%}
+.field textarea{min-height:80px;resize:vertical}
+.drow{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.conn{max-width:460px;margin:12vh auto 0}
+.conn label{display:block;margin-bottom:14px}
+.conn label span{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+.conn input{width:100%}
+.msg{color:var(--red);min-height:22px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#drawer,#toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<aside id="drawer" aria-label="Client details"></aside>
+<div id="toast" role="status"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S = {url:'', token:'', demo:false, headers:[], rows:[], canEdit:false, tab:'clients', q:'', f:{}};
+
+/* Demo data so you can look around before connecting your sheet */
+const DEMO = {canEdit:true,
+  headers:['Client','Status','Customer base','Server OS','vCPU','RAM (GB)','App version','CAS','Payment gateway','Notes'],
+  rows:[
+    {_row:2,Client:'Sunrise Cable',Status:'Live',"Customer base":'42000','Server OS':'Ubuntu 22.04','vCPU':'16','RAM (GB)':'64','App version':'4.2.1',CAS:'Verimatrix','Payment gateway':'Razorpay',Notes:'Primary DC in Hyderabad.'},
+    {_row:3,Client:'Metro Vision',Status:'Live',"Customer base":'18500','Server OS':'Ubuntu 20.04','vCPU':'8','RAM (GB)':'32','App version':'4.1.0',CAS:'Nagra','Payment gateway':'PayU',Notes:''},
+    {_row:4,Client:'Hill Broadband',Status:'Onboarding',"Customer base":'3200','Server OS':'Ubuntu 22.04','vCPU':'8','RAM (GB)':'16','App version':'4.2.1',CAS:'Verimatrix','Payment gateway':'Razorpay',Notes:'Go-live next month.'}
+  ]};
+
+async function call(action, data = {}) {
+  if (S.demo) return demoCall(action, data);
+  const r = await fetch(S.url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({token:S.token, action, ...data})});
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+function demoCall(action, d) {
+  if (action === 'update') Object.assign(DEMO.rows.find(r => r._row == d.row), d.values);
+  if (action === 'add') DEMO.rows.push({_row:Math.max(...DEMO.rows.map(r => r._row)) + 1, ...d.values});
+  if (action === 'delete') DEMO.rows = DEMO.rows.filter(r => r._row != d.row);
+  return {headers:DEMO.headers, rows:DEMO.rows, canEdit:true};
+}
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2200); }
+
+/* Work out which columns are numbers or categories, whatever headers the sheet uses */
+function analyse() {
+  const n = S.rows.length;
+  return S.headers.map((name, i) => {
+    const multi = S.multi.includes(name);
+    const vals = S.rows.flatMap(r => String(r[name] ?? '').split(multi ? /\s*,\s*/ : /$^/)).map(t => t.trim()).filter(Boolean);
+    const uniq = [...new Set(vals)];
+    const numeric = vals.length > 0 && !/version/i.test(name) && vals.every(v => /^-?[\d,]*\.?\d+$/.test(v));
+    const cat = multi || !numeric && i > 0 && uniq.length >= 2 && uniq.length <= 12 && (n <= 4 || uniq.length < n * .8) && !/note|comment|remark/i.test(name);
+    return {name, numeric, cat, uniq: uniq.sort(), sum: numeric ? vals.reduce((a, v) => a + parseFloat(v.replace(/,/g, '')), 0) : 0};
+  });
+}
+
+function connectScreen(msg = '') {
+  let u = '', t = '';
+  try { u = localStorage.getItem('ce_url') || ''; t = localStorage.getItem('ce_token') || ''; } catch (e) {}
+  $('#app').innerHTML = `<form class="conn" id="cf"><h1>Client estate</h1><p class="sub" style="margin-bottom:24px">Connect to your Google Sheet to see client servers, app versions, CAS and payment gateways in one place.</p>
+  <label><span>Web app URL</span><input name="url" value="${esc(u)}" placeholder="https://script.google.com/macros/s/.../exec" required></label>
+  <label><span>Access token</span><input name="token" type="password" value="${esc(t)}" required></label>
+  <p class="msg">${esc(msg)}</p>
+  <div class="acts"><button class="btn pri" type="submit">Connect</button><button class="btn" type="button" id="demo">Try demo data</button></div></form>`;
+  $('#cf').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    S.url = f.get('url').trim(); S.token = f.get('token').trim(); S.demo = false;
+    try { await load(); try { localStorage.setItem('ce_url', S.url); localStorage.setItem('ce_token', S.token); } catch (x) {} }
+    catch (err) { connectScreen('Could not connect: ' + err.message + '. Check the URL and token.'); }
+  };
+  $('#demo').onclick = async () => { S.demo = true; await load(); };
+}
+
+async function load() {
+  const j = await call('read');
+  S.headers = j.headers; S.rows = j.rows; S.canEdit = j.canEdit; S.readonly = j.readonly || []; S.multi = j.multi || []; S.health = j.health || {};
+  shell(); body();
+}
+
+function shell() {
+  $('#app').innerHTML = `<header class="top"><div><h1>Client estate</h1><p class="sub">${S.rows.length} clients, ${S.canEdit ? 'edit access' : 'view only'}${S.demo ? ' (demo data)' : ''}</p></div>
+  <div class="acts"><button class="btn" id="rf">Refresh</button>${S.canEdit ? '<button class="btn pri" id="add">Add client</button>' : ''}<button class="btn" id="out">Disconnect</button></div></header>
+  <nav class="tabs"><button data-t="clients">Clients</button><button data-t="overview">Overview</button><button data-t="health">Data health</button></nav><main id="body"></main>`;
+  $('#rf').onclick = () => load().then(() => toast('Refreshed'));
+  $('#out').onclick = () => { try { localStorage.removeItem('ce_token'); } catch (e) {} S.demo = false; connectScreen(); };
+  if (S.canEdit) $('#add').onclick = () => drawer(null);
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.t; body(); });
+}
+
+function body() {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
+  S.tab === 'clients' ? clients() : S.tab === 'health' ? health() : overview();
+}
+
+function clients() {
+  const cols = analyse().filter(c => c.cat).slice(0, 4);
+  $('#body').innerHTML = `<div class="tools"><input id="q" type="search" placeholder="Search any field" value="${esc(S.q)}" aria-label="Search clients">
+  ${cols.map(c => `<select data-c="${esc(c.name)}" aria-label="Filter by ${esc(c.name)}"><option value="">${esc(c.name)}: all</option>${c.uniq.map(v => `<option ${S.f[c.name] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`).join('')}</div><div class="tablebox" id="tb"></div>`;
+  $('#q').oninput = e => { S.q = e.target.value; rows(); };
+  document.querySelectorAll('.tools select').forEach(s => s.onchange = () => { S.f[s.dataset.c] = s.value; rows(); });
+  rows();
+}
+const hit = (r, k, v) => S.multi.includes(k) ? String(r[k] ?? '').split(/\s*,\s*/).includes(v) : r[k] === v;
+function rows() {
+  const q = S.q.toLowerCase(), h = S.headers.slice(0, 6);
+  const list = S.rows.filter(r => (!q || S.headers.some(k => String(r[k] ?? '').toLowerCase().includes(q))) && Object.entries(S.f).every(([k, v]) => !v || hit(r, k, v)));
+  $('#tb').innerHTML = list.length ? `<table><thead><tr>${h.map(k => `<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${list.map(r => `<tr tabindex="0" data-r="${r._row}">${h.map(k => `<td>${esc(r[k])}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<div class="empty">No clients match. Clear the search or filters to see everyone.</div>';
+  document.querySelectorAll('#tb tbody tr').forEach(tr => { tr.onclick = () => drawer(+tr.dataset.r); tr.onkeydown = e => { if (e.key === 'Enter') drawer(+tr.dataset.r); }; });
+}
+
+function health() {
+  const e = Object.entries(S.health);
+  $('#body').innerHTML = e.length ? e.map(([t, n]) => `<section style="margin-bottom:24px"><h3>${esc(t)}: ${n.length} names not matched to the Clients tab</h3><p class="sub">${n.map(esc).join('; ')}</p></section>`).join('') + '<p class="sub">Fix the spelling in that tab, or add the pair to ALIASES in Code.gs.</p>' : '<div class="empty">Every name matched a client.</div>';
+}
+
+function overview() {
+  const c = analyse(), nums = c.filter(x => x.numeric).slice(0, 3), cats = c.filter(x => x.cat);
+  const gaps = S.rows.filter(r => S.headers.some(k => !String(r[k] ?? '').trim())).length;
+  $('#body').innerHTML = `<div class="strip"><div><b>${S.rows.length}</b><span>Clients</span></div>
+  ${nums.map(x => `<div><b>${x.sum.toLocaleString()}</b><span>${esc(x.name)}, total</span></div>`).join('')}
+  <div><b>${gaps}</b><span>Clients with empty fields</span></div></div>
+  <div class="grid">${cats.map(col => {
+    const counts = {}; S.rows.forEach(r => { const ts = String(r[col.name] ?? '').split(S.multi.includes(col.name) ? /\s*,\s*/ : /$^/).map(t => t.trim()).filter(Boolean); (ts.length ? ts : ['(empty)']).forEach(v => counts[v] = (counts[v] || 0) + 1); });
+    const e = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 12), max = e[0][1];
+    return `<section><h3>${esc(col.name)}</h3>${e.map(([v, n]) => `<button class="bar" data-c="${esc(col.name)}" data-v="${esc(v)}" title="Show these clients"><span>${esc(v)}</span><span><i style="width:${n / max * 100}%"></i></span><em>${n}</em></button>`).join('')}</section>`;
+  }).join('')}</div>`;
+  document.querySelectorAll('.bar').forEach(b => b.onclick = () => { S.f = {[b.dataset.c]: b.dataset.v}; S.q = ''; S.tab = 'clients'; body(); });
+}
+
+function drawer(rowNum) {
+  const r = rowNum ? S.rows.find(x => x._row === rowNum) : {};
+  const ro = S.canEdit ? '' : 'readonly';
+  $('#drawer').innerHTML = `<h2>${rowNum ? esc(r[S.headers[0]] || 'Client') : 'New client'}</h2><form id="df">
+  ${S.headers.map((k, i) => { const v = r[k] ?? '', ro = (!S.canEdit || S.readonly.includes(k) || (rowNum && i === 0)) ? 'readonly' : '', long = /note|spec|detail|comment|remark|feedback/i.test(k) || String(v).length > 60;
+    return `<label class="field"><span>${esc(k)}</span>${long ? `<textarea data-i="${i}" ${ro}>${esc(v)}</textarea>` : `<input data-i="${i}" value="${esc(v)}" ${ro}>`}</label>`; }).join('')}
+  <div class="drow">${S.canEdit ? `<button class="btn pri" type="submit">${rowNum ? 'Save changes' : 'Add client'}</button>` : ''}<button class="btn" type="button" id="cl">Close</button></div></form>`;
+  $('#drawer').classList.add('open');
+  $('#cl').onclick = closeDrawer;
+  $('#df').onsubmit = async e => {
+    e.preventDefault();
+    const values = {}; document.querySelectorAll('#df [data-i]').forEach(el => { const k = S.headers[el.dataset.i], v = el.value.trim(); if (!rowNum || v !== String(r[k] ?? '').trim()) values[k] = v; });
+    if (rowNum && !Object.keys(values).length) return closeDrawer();
+    try { await call(rowNum ? 'update' : 'add', {row:rowNum, values}); closeDrawer(); await load(); toast(rowNum ? 'Changes saved' : 'Client added'); }
+    catch (err) { toast('Save failed: ' + err.message); }
+  };
+  if ($('#del')) $('#del').onclick = async () => {
+    if ($('#del').dataset.sure !== '1') { $('#del').dataset.sure = '1'; $('#del').textContent = 'Click again to delete'; return; }
+    try { await call('delete', {row:rowNum}); closeDrawer(); await load(); toast('Client deleted'); } catch (err) { toast('Delete failed: ' + err.message); }
+  };
+}
+function closeDrawer() { $('#drawer').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+connectScreen();
+</script>
+</body>
+</html>
