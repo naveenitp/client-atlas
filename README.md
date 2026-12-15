@@ -15,6 +15,12 @@ A web app over your client workbook. One row per client, merged from several tab
 
 After changing `Code.gs`, use Deploy > Manage deployments > Edit > New version.
 
+## Automatic connection
+
+Near the top of `index.html`, fill in `CONFIG.url` with your Web app URL. The page then opens straight onto your clients with no connect screen. If the URL is blank, or the connection fails, the connect screen appears instead.
+
+Only put the `VIEW_TOKEN` there. Anyone who can open the site can read the page source, so an edit token would let them change your data. People who need to edit click **Enable editing** and type the edit token, which is only kept until they refresh the page. For client data, consider a private repository too.
+
 ## How the tabs are used
 
 The `Clients` tab is the master list. Other tabs are matched to it by client name (ignoring case, punctuation, Pvt/Ltd/LLP). The sources and their columns are listed at the top of `Code.gs` and are easy to change. Names that don't match show up on the Data health page. Fix the spelling in the tab, or add the pair to `ALIASES`.

@@ -71,6 +71,11 @@ td:first-child{font-weight:700}
 <aside id="drawer" aria-label="Client details"></aside>
 <div id="toast" role="status"></div>
 <script>
+/* Fill in once. The app connects automatically with these. Use the VIEW token only: anything here is readable in the page source. */
+const CONFIG = {
+  url: '',   // paste your Web app URL (ends in /exec)
+  token: 'vQKk3VneZe6DpWIXCW6NvcadxMhvLaGw6nf5uiNBe1w'   // VIEW_TOKEN
+};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S = {url:'', token:'', demo:false, headers:[], rows:[], canEdit:false, tab:'clients', q:'', f:{}};
@@ -138,10 +143,16 @@ async function load() {
 
 function shell() {
   $('#app').innerHTML = `<header class="top"><div><h1>Client estate</h1><p class="sub">${S.rows.length} clients, ${S.canEdit ? 'edit access' : 'view only'}${S.demo ? ' (demo data)' : ''}</p></div>
-  <div class="acts"><button class="btn" id="rf">Refresh</button>${S.canEdit ? '<button class="btn pri" id="add">Add client</button>' : ''}<button class="btn" id="out">Disconnect</button></div></header>
+  <div class="acts"><button class="btn" id="rf">Refresh</button>${S.canEdit ? '<button class="btn pri" id="add">Add client</button>' : ''}${CONFIG.token ? (S.canEdit ? '' : '<button class="btn" id="unlock">Enable editing</button>') : '<button class="btn" id="out">Disconnect</button>'}</div></header>
   <nav class="tabs"><button data-t="clients">Clients</button><button data-t="overview">Overview</button><button data-t="health">Data health</button></nav><main id="body"></main>`;
   $('#rf').onclick = () => load().then(() => toast('Refreshed'));
-  $('#out').onclick = () => { try { localStorage.removeItem('ce_token'); } catch (e) {} S.demo = false; connectScreen(); };
+  if ($('#out')) $('#out').onclick = () => { try { localStorage.removeItem('ce_token'); } catch (e) {} S.demo = false; connectScreen(); };
+  if ($('#unlock')) $('#unlock').onclick = async () => {
+    const t = prompt('Edit token'); if (!t) return;
+    const old = S.token; S.token = t.trim();
+    try { await load(); if (!S.canEdit) { S.token = old; toast('That token does not allow editing'); } else toast('Editing enabled'); }
+    catch (err) { S.token = old; toast('Invalid token'); }
+  };
   if (S.canEdit) $('#add').onclick = () => drawer(null);
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.t; body(); });
 }
@@ -210,7 +221,11 @@ function drawer(rowNum) {
 function closeDrawer() { $('#drawer').classList.remove('open'); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
 
-connectScreen();
+if (CONFIG.url && CONFIG.token) {
+  S.url = CONFIG.url; S.token = CONFIG.token;
+  $('#app').innerHTML = '<p class="sub" style="margin-top:20vh;text-align:center">Loading clients...</p>';
+  load().catch(err => connectScreen('Could not connect: ' + err.message));
+} else connectScreen();
 </script>
 </body>
 </html>
