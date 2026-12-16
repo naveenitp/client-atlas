@@ -57,7 +57,7 @@ th{font-weight:500;color:var(--mute);font-size:13px;background:var(--paper)}
 tbody tr{cursor:pointer}tbody tr:hover{background:var(--teal-soft)}tbody tr:last-child td{border-bottom:0}
 td:first-child{font-weight:700}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
-.pill.ok{background:var(--teal-soft);color:var(--teal)}.pill.off{background:var(--line);color:var(--mute)}
+.pill.ok{background:var(--teal-soft);color:var(--teal)}.pill.off{background:var(--line);color:var(--mute)}.pill.warn{background:var(--amber-soft);color:var(--amber)}
 .ver{display:inline-block;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:0 7px;font-size:13px}.ver.v2{background:var(--teal-soft);border-color:transparent;color:var(--teal);font-weight:700}
 .tag{display:inline-block;background:var(--paper);border-radius:5px;padding:0 7px;font-size:13px;margin-right:4px}
 .empty{padding:40px;text-align:center;color:var(--mute)}
@@ -108,9 +108,9 @@ const GROUPS = [
 /* Demo data so you can look around before connecting your sheet */
 const DEMO = (() => {
   const d = [['Sunrise Cable','Key','V2','13.7','V2','Verimatrix, Nagra','Razorpay, PayU',42000,'Ubuntu','Aakash'],['Metro Vision','SME','V1','13.7','13.7','Gospell','Paytm',18500,'HDD','Shubam'],['Hill Broadband','SME','V1','13.7','','ABV, Kingvon','',3200,'HDD','Bala'],['Delta Net','Key','V2','13.5','V2','CDCAS, BITS','BillDesk',9800,'SSD','Aakash'],['Coast Digital','SME','V1','13.6','13.6','Ensurity','PayU',2100,'HDD','Shubam'],['Old Town Cable','SME','V1','13.7','','Gospell','',900,'HDD','Bala']];
-  const headers = ['Client','Category','Status','Current patch','Updated patch','CAS','Payment gateway','Stack','LCO count','Disk type','Agent','Waiting for'];
-  const rows = d.map((x, i) => ({_row:i + 2, Client:x[0], Category:x[1], Stack:x[2], 'Current patch':x[3], 'Updated patch':x[4], CAS:x[5], 'Payment gateway':x[6], 'LCO count':String(x[7]), 'Disk type':x[8], Agent:x[9], 'Waiting for':x[2] === 'V1' ? 'Hardware' : '', Status:x[4] ? 'Active' : 'Deactive'}));
-  return {headers, rows, canEdit:true, readonly:['Status','Stack'], multi:['CAS','Payment gateway'], health:{}};
+  const headers = ['Client','Category','Status','SMS usage','Current patch','Updated patch','CAS','Payment gateway','Stack','LCO count','Disk type','Agent','Waiting for'];
+  const rows = d.map((x, i) => ({_row:i + 2, Client:x[0], Category:x[1], Stack:x[2], 'Current patch':x[3], 'Updated patch':x[4], CAS:x[5], 'Payment gateway':x[6], 'LCO count':String(x[7]), 'Disk type':x[8], Agent:x[9], 'Waiting for':x[2] === 'V1' ? 'Hardware' : '', 'SMS usage':x[4] ? 'Using' : 'Not Using', Status:x[4] ? 'Active' : 'Deactive'}));
+  return {headers, rows, canEdit:true, readonly:['Status','Stack','SMS usage'], multi:['CAS','Payment gateway'], health:{}};
 })();
 
 async function call(action, data = {}) {
@@ -202,6 +202,7 @@ function dashboard() {
   const act = hasSt ? R.filter(r => r.Status === 'Active') : R, dea = R.length - act.length;
   const v2 = act.filter(r => r.Stack === 'V2').length, pend = act.filter(r => r.Stack !== 'V2');
   const pct = act.length ? Math.round(v2 / act.length * 100) : 0, apct = R.length ? Math.round(act.length / R.length * 100) : 0;
+  const nous = R.filter(r => r['SMS usage'] === 'Not Using').length;
   const lco = R.reduce((a, r) => a + num(r['LCO count']), 0);
   const base = hasSt ? {Status:'Active'} : {};
   const kpi = (l, v, n) => `<div class="kpi"><span>${l}</span><b>${v}</b><em>${n}</em></div>`;
@@ -213,7 +214,7 @@ function dashboard() {
   const top = [...R].filter(r => num(r['LCO count']) > 0).sort((a, b) => num(b['LCO count']) - num(a['LCO count'])).slice(0, 8);
   const topMax = top.length ? num(top[0]['LCO count']) : 1;
   $('#body').innerHTML = `<div class="head"><div><h1>Dashboard</h1><p class="sub">${fmt(R.length)} clients across all tabs. Updated ${esc(S.at)}.</p></div><span class="badge">${S.canEdit ? 'Edit access' : 'View only'}${S.demo ? ' (demo data)' : ''}</span></div>
-  <div class="kpis">${kpi('Total clients', fmt(R.length), 'in the Clients tab')}${hasSt ? kpi('Active', fmt(act.length), apct + '% of clients') + kpi('Deactive', fmt(dea), 'crossed out or no patch') : ''}${kpi('On V2', fmt(v2), pct + '% of active')}${kpi('Pending V2', fmt(pend.length), 'active, still on V1')}${lco ? kpi('LCOs', fmt(lco), 'across clients') : ''}</div>
+  <div class="kpis">${kpi('Total clients', fmt(R.length), 'in the Clients tab')}${hasSt ? kpi('Active', fmt(act.length), apct + '% of clients') + kpi('Deactive', fmt(dea), 'crossed out or no patch') : ''}${has('SMS usage') ? kpi('Not using SMS', fmt(nous), 'updated patch is NA') : ''}${kpi('On V2', fmt(v2), pct + '% of active')}${kpi('Pending V2', fmt(pend.length), 'active, still on V1')}${lco ? kpi('LCOs', fmt(lco), 'across clients') : ''}</div>
   <div class="g g2"><section class="panel"><h3>V2 migration</h3><p class="sub">Active clients that have moved to V2</p><div class="big">${pct}%</div>
     <div class="seg"><i class="a" style="width:${pct}%"></i><i class="b" style="width:${act.length ? 100 - pct : 0}%"></i></div>
     <div class="lg"><span><i style="background:var(--teal)"></i>V2: ${fmt(v2)}</span><span><i style="background:var(--amber)"></i>Still on V1: ${fmt(pend.length)}</span></div></section>
@@ -229,12 +230,13 @@ function dashboard() {
 function cell(k, v) {
   if (!v) return '<span class="sub">-</span>';
   if (k === 'Status') return `<span class="pill ${v === 'Active' ? 'ok' : 'off'}">${esc(v)}</span>`;
+  if (k === 'SMS usage') return `<span class="pill ${v === 'Using' ? 'ok' : 'warn'}">${esc(v)}</span>`;
   if (/patch/i.test(k)) return `<span class="ver ${v === 'V2' ? 'v2' : ''}">${esc(v)}</span>`;
   if (S.multi.includes(k)) { const t = String(v).split(/\s*,\s*/); return t.slice(0, 2).map(x => `<span class="tag">${esc(x)}</span>`).join('') + (t.length > 2 ? `<span class="sub">+${t.length - 2}</span>` : ''); }
   return esc(v);
 }
 function clients() {
-  const prefer = ['Status','Category','Stack','Updated patch','CAS','Payment gateway'];
+  const prefer = ['Status','SMS usage','Category','Stack','Updated patch','CAS','Payment gateway'];
   const cats = analyse().filter(c => c.cat), cols = prefer.map(n => cats.find(c => c.name === n)).filter(Boolean);
   $('#body').innerHTML = `<div class="head"><div><h1>Clients</h1><p class="sub" id="cnt"></p></div></div>
   <div class="tools"><input id="q" type="search" placeholder="Search any field" value="${esc(S.q)}" aria-label="Search clients">
@@ -245,7 +247,7 @@ function clients() {
   rows();
 }
 function rows() {
-  const q = S.q.toLowerCase(), h = S.headers.slice(0, 6), ent = Object.entries(S.f).filter(([, v]) => v);
+  const q = S.q.toLowerCase(), h = S.headers.slice(0, 7), ent = Object.entries(S.f).filter(([, v]) => v);
   const list = S.rows.filter(r => (!q || S.headers.some(k => String(r[k] ?? '').toLowerCase().includes(q))) && ent.every(([k, v]) => hit(r, k, v)));
   $('#cnt').textContent = `${list.length} of ${S.rows.length} clients`;
   $('#chips').innerHTML = ent.map(([k, v]) => `<button class="chip" data-k="${esc(k)}">${esc(k)}: ${esc(v)} &times;</button>`).join('') + (ent.length ? '<span>Click a filter to remove it</span>' : '');
@@ -266,7 +268,7 @@ function health() {
 /* ---------- Client details ---------- */
 function drawer(rowNum) {
   const r = rowNum ? S.rows.find(x => x._row === rowNum) : {};
-  const groups = [['Identity', ['Client','Category','Status']], ...GROUPS].map(([t, ks]) => [t, ks.filter(k => S.headers.includes(k))]);
+  const groups = [['Identity', ['Client','Category','Status','SMS usage']], ...GROUPS].map(([t, ks]) => [t, ks.filter(k => S.headers.includes(k))]);
   const used = new Set(groups.flatMap(g => g[1]));
   const rest = S.headers.filter(k => !used.has(k));
   if (rest.length) groups.push(['Other', rest]);

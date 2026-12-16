@@ -20,10 +20,10 @@ const SOURCES = [
   {tab:'V2 feedback', headerRow:1, name:'Name', fields:{'V2 feedback':'Feedback'}},
   {tab:'Invoice Format', headerRow:1, name:'Client', fields:{'Invoice format':'Invoice Format','CAF creation':'CAF no creation'}}
 ];
-const FIRST = ['Client','Category','Status','Current patch','Updated patch','CAS','Payment gateway','Stack']; // table columns, in order
+const FIRST = ['Client','Category','Status','SMS usage','Current patch','Updated patch','CAS','Payment gateway','Stack']; // table columns, in order
 const MULTI = ['CAS','Payment gateway'];   // comma-separated lists, shown as one chip per item
 const NUMERIC = ['LCO count'];
-const READONLY = ['Stack','Status'];
+const READONLY = ['Stack','Status','SMS usage'];
 // Names that differ between tabs. Left side = spelling in another tab, right side = name in the Clients tab.
 const ALIASES = {
   'Yes Digital':'Yes Digital Solutions LLP','Khemundi Digital':'Khemundi Digital Network','Jai SD':'Jai SD Networks',
@@ -67,11 +67,13 @@ function build(ss) {
   const M = readSource(ss, SOURCES[0]);
   const clients = [], byKey = {}, health = {};
   // Strikethrough on the client name in the Clients tab marks a deactivated client.
+  const pIdx = M.hdr.indexOf('Updated Patch Version');   // NA here means the client is not using SMS
   const lines = M.vals.length > M.headerRow ? M.sh.getRange(M.headerRow + 1, M.nameIdx + 1, M.vals.length - M.headerRow, 1).getFontLines() : [];
   for (let r = M.headerRow; r < M.vals.length; r++) {
     const name = String(M.vals[r][M.nameIdx]).trim();
     if (!name) continue;
-    const c = {_row: r + 1, Client: name, _struck: /line-through/.test(String((lines[r - M.headerRow] || [''])[0]))};
+    const c = {_row: r + 1, Client: name, _struck: /line-through/.test(String((lines[r - M.headerRow] || [''])[0])),
+               _na: pIdx >= 0 && /^n\/?a$/i.test(String(M.vals[r][pIdx]).trim())};
     clients.push(c);
     if (!byKey[key(name)]) byKey[key(name)] = c;
   }
@@ -97,6 +99,8 @@ function build(ss) {
   clients.forEach(c => {
     c.Status = (c._struck || !c['Updated patch']) ? 'Deactive' : 'Active';   // crossed out, or no updated patch version
     delete c._struck;
+    c['SMS usage'] = c._na ? 'Not Using' : (c['Updated patch'] ? 'Using' : '');
+    delete c._na;
     c.Stack = (c['Updated patch'] === 'V2' || c['Current patch'] === 'V2' || /^8/.test(c['MySQL'] || '')) ? 'V2' : 'V1';
     headers.forEach(h => { if (c[h] === undefined) c[h] = ''; });
   });
