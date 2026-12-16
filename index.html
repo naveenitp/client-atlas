@@ -98,19 +98,19 @@ const fmt = n => n.toLocaleString('en-IN');
 let S = {url:'', token:'', demo:false, headers:[], rows:[], canEdit:false, readonly:[], multi:[], health:{}, tab:'dashboard', q:'', f:{}, at:''};
 
 const GROUPS = [
-  ['Software', ['Current patch','Updated patch','V2 upgrade date','MySQL','Created','Stack']],
+  ['Software', ['Version','Updated patch','V2 upgrade date','MySQL','Created']],
   ['Servers', ['Disk type','Disk total','Disk free','RAM']],
   ['Customers', ['LCO count','Agent','Case owner','Senior owner']],
-  ['CAS and payments', ['CAS','Payment gateway','Last reconciliation','Invoice format','CAF creation']],
-  ['V2 migration', ['Waiting for','Tentative upgrade','Migration remarks','V2 feedback']]
+  ['CAS and payments', ['CAS','Payment gateway','Billing type','Last reconciliation','Invoice format','CAF creation']],
+  ['V2 migration', ['V2 patch version','Branch','Waiting for','Tentative upgrade','Migration remarks','V2 feedback']]
 ];
 
 /* Demo data so you can look around before connecting your sheet */
 const DEMO = (() => {
-  const d = [['Sunrise Cable','Key','V2','13.7','V2','Verimatrix, Nagra','Razorpay, PayU',42000,'Ubuntu','Aakash'],['Metro Vision','SME','V1','13.7','13.7','Gospell','Paytm',18500,'HDD','Shubam'],['Hill Broadband','SME','V1','13.7','','ABV, Kingvon','',3200,'HDD','Bala'],['Delta Net','Key','V2','13.5','V2','CDCAS, BITS','BillDesk',9800,'SSD','Aakash'],['Coast Digital','SME','V1','13.6','13.6','Ensurity','PayU',2100,'HDD','Shubam'],['Old Town Cable','SME','V1','13.7','','Gospell','',900,'HDD','Bala']];
-  const headers = ['Client','Category','Status','SMS usage','Current patch','Updated patch','CAS','Payment gateway','Stack','LCO count','Disk type','Agent','Waiting for'];
-  const rows = d.map((x, i) => ({_row:i + 2, Client:x[0], Category:x[1], Stack:x[2], 'Current patch':x[3], 'Updated patch':x[4], CAS:x[5], 'Payment gateway':x[6], 'LCO count':String(x[7]), 'Disk type':x[8], Agent:x[9], 'Waiting for':x[2] === 'V1' ? 'Hardware' : '', 'SMS usage':x[4] ? 'Using' : 'Not Using', Status:x[4] ? 'Active' : 'Deactive'}));
-  return {headers, rows, canEdit:true, readonly:['Status','Stack','SMS usage'], multi:['CAS','Payment gateway'], health:{}};
+  const d = [['Sunrise Cable','Key','V2','V2','Patch_10 Release_live','LIVE_RELEASE_29072025','Recurring','Verimatrix, Nagra','Razorpay, PayU',42000,'SSD','Aakash'],['Metro Vision','SME','V1','13.7','','','','Gospell','Paytm',18500,'HDD','Shubam'],['Hill Broadband','SME','V1','','','','','ABV, Kingvon','',3200,'HDD','Bala'],['Delta Net','Key','V2','V2','Patch_10 Release_live','LIVE_RELEASE_11062025','One Time','CDCAS, BITS','BillDesk',9800,'SSD','Aakash'],['Coast Digital','SME','V1','13.6','','','','Ensurity','PayU',2100,'HDD','Shubam'],['Old Town Cable','SME','V1','','','','','Gospell','',900,'HDD','Bala']];
+  const headers = ['Client','Category','Status','SMS usage','Version','Updated patch','V2 patch version','Branch','Billing type','CAS','Payment gateway','LCO count','Disk type','Agent','Waiting for'];
+  const rows = d.map((x, i) => ({_row:i + 2, Client:x[0], Category:x[1], Version:x[2], 'Updated patch':x[3], 'V2 patch version':x[4], Branch:x[5], 'Billing type':x[6], CAS:x[7], 'Payment gateway':x[8], 'LCO count':String(x[9]), 'Disk type':x[10], Agent:x[11], 'Waiting for':x[2] === 'V1' ? 'Hardware' : '', 'SMS usage':x[3] ? 'Using' : 'Not Using', Status:x[3] ? 'Active' : 'Deactive'}));
+  return {headers, table:headers.slice(0, 11), rows, canEdit:true, readonly:['Status','Version','SMS usage'], multi:['CAS','Payment gateway'], health:{}};
 })();
 
 async function call(action, data = {}) {
@@ -122,7 +122,7 @@ async function call(action, data = {}) {
 }
 function demoCall(action, d) {
   if (action === 'update') Object.assign(DEMO.rows.find(r => r._row == d.row), d.values);
-  if (action === 'add') DEMO.rows.push({_row:Math.max(...DEMO.rows.map(r => r._row)) + 1, Status:'Deactive', Stack:'V1', ...d.values});
+  if (action === 'add') DEMO.rows.push({_row:Math.max(...DEMO.rows.map(r => r._row)) + 1, Status:'Deactive', Version:'V1', ...d.values});
   return DEMO;
 }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2200); }
@@ -166,7 +166,7 @@ function connectScreen(msg = '') {
 
 async function load() {
   const j = await call('read');
-  S.headers = j.headers; S.rows = j.rows; S.canEdit = j.canEdit; S.readonly = j.readonly || []; S.multi = j.multi || []; S.health = j.health || {};
+  S.headers = j.headers; S.rows = j.rows; S.canEdit = j.canEdit; S.readonly = j.readonly || []; S.multi = j.multi || []; S.health = j.health || {}; S.table = j.table;
   S.at = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
   shell(); body();
 }
@@ -200,13 +200,13 @@ function dashboard() {
   const R = S.rows, has = k => S.headers.includes(k);
   const hasSt = has('Status');
   const act = hasSt ? R.filter(r => r.Status === 'Active') : R, dea = R.length - act.length;
-  const v2 = act.filter(r => r.Stack === 'V2').length, pend = act.filter(r => r.Stack !== 'V2');
+  const v2 = act.filter(r => r.Version === 'V2').length, pend = act.filter(r => r.Version !== 'V2');
   const pct = act.length ? Math.round(v2 / act.length * 100) : 0, apct = R.length ? Math.round(act.length / R.length * 100) : 0;
   const nous = R.filter(r => r['SMS usage'] === 'Not Using').length;
   const lco = R.reduce((a, r) => a + num(r['LCO count']), 0);
   const base = hasSt ? {Status:'Active'} : {};
   const kpi = (l, v, n) => `<div class="kpi"><span>${l}</span><b>${v}</b><em>${n}</em></div>`;
-  const prefer = ['Category','Updated patch','MySQL','CAS','Payment gateway','Disk type','Case owner','Agent'];
+  const prefer = ['Category','Updated patch','Billing type','Branch','MySQL','CAS','Payment gateway','Disk type','Case owner','Agent'];
   const cats = analyse().filter(c => c.cat);
   const picked = prefer.map(n => cats.find(c => c.name === n)).filter(Boolean);
   const panels = (picked.length ? picked : cats.slice(0, 6)).map(c => `<section class="panel"><h3>${esc(c.name)}</h3><p class="sub">${hasSt ? 'Active clients' : 'All clients'}</p>${bars(tally(c.name, act), c.name, base)}</section>`).join('');
@@ -220,7 +220,7 @@ function dashboard() {
     <div class="lg"><span><i style="background:var(--teal)"></i>V2: ${fmt(v2)}</span><span><i style="background:var(--amber)"></i>Still on V1: ${fmt(pend.length)}</span></div></section>
   ${hasSt ? `<section class="panel"><h3>Client status</h3><p class="sub">Active versus deactive</p><div class="donut"><div class="ring" style="background:conic-gradient(var(--teal) 0 ${apct}%,var(--line) 0)"><div>${apct}%</div></div>
     <div class="lg" style="flex-direction:column;gap:8px"><span><i style="background:var(--teal)"></i>Active: ${fmt(act.length)}</span><span><i style="background:var(--line)"></i>Deactive: ${fmt(dea)}</span></div></div></section>` : ''}</div>
-  <div class="g g2"><section class="panel"><h3>What is holding up V2</h3><p class="sub">Active clients still on V1, by reason</p>${block.length ? bars(block, 'Waiting for', {...base, Stack:'V1'}) : '<p class="sub">No reasons recorded for pending clients.</p>'}</section>
+  <div class="g g2"><section class="panel"><h3>What is holding up V2</h3><p class="sub">Active clients still on V1, by reason</p>${block.length ? bars(block, 'Waiting for', {...base, Version:'V1'}) : '<p class="sub">No reasons recorded for pending clients.</p>'}</section>
   <section class="panel"><h3>Largest clients</h3><p class="sub">By LCO count</p>${top.length ? top.map(r => `<button class="bar" data-r="${r._row}"><span>${esc(r.Client)}</span><span class="tr"><i style="width:${num(r['LCO count']) / topMax * 100}%"></i></span><em>${fmt(num(r['LCO count']))}</em></button>`).join('') : '<p class="sub">No LCO counts found.</p>'}</section></div>
   <div class="g g3">${panels}</div>`;
   $$('#body .bar').forEach(b => b.onclick = () => b.dataset.r ? drawer(+b.dataset.r) : go(JSON.parse(b.dataset.f)));
@@ -231,12 +231,12 @@ function cell(k, v) {
   if (!v) return '<span class="sub">-</span>';
   if (k === 'Status') return `<span class="pill ${v === 'Active' ? 'ok' : 'off'}">${esc(v)}</span>`;
   if (k === 'SMS usage') return `<span class="pill ${v === 'Using' ? 'ok' : 'warn'}">${esc(v)}</span>`;
-  if (/patch/i.test(k)) return `<span class="ver ${v === 'V2' ? 'v2' : ''}">${esc(v)}</span>`;
+  if (/patch|^Version$/i.test(k)) return `<span class="ver ${v === 'V2' ? 'v2' : ''}">${esc(v)}</span>`;
   if (S.multi.includes(k)) { const t = String(v).split(/\s*,\s*/); return t.slice(0, 2).map(x => `<span class="tag">${esc(x)}</span>`).join('') + (t.length > 2 ? `<span class="sub">+${t.length - 2}</span>` : ''); }
   return esc(v);
 }
 function clients() {
-  const prefer = ['Status','SMS usage','Category','Stack','Updated patch','CAS','Payment gateway'];
+  const prefer = ['Status','SMS usage','Category','Version','Branch','Billing type','CAS','Payment gateway'];
   const cats = analyse().filter(c => c.cat), cols = prefer.map(n => cats.find(c => c.name === n)).filter(Boolean);
   $('#body').innerHTML = `<div class="head"><div><h1>Clients</h1><p class="sub" id="cnt"></p></div></div>
   <div class="tools"><input id="q" type="search" placeholder="Search any field" value="${esc(S.q)}" aria-label="Search clients">
@@ -247,7 +247,7 @@ function clients() {
   rows();
 }
 function rows() {
-  const q = S.q.toLowerCase(), h = S.headers.slice(0, 7), ent = Object.entries(S.f).filter(([, v]) => v);
+  const q = S.q.toLowerCase(), h = S.table || S.headers.slice(0, 7), ent = Object.entries(S.f).filter(([, v]) => v);
   const list = S.rows.filter(r => (!q || S.headers.some(k => String(r[k] ?? '').toLowerCase().includes(q))) && ent.every(([k, v]) => hit(r, k, v)));
   $('#cnt').textContent = `${list.length} of ${S.rows.length} clients`;
   $('#chips').innerHTML = ent.map(([k, v]) => `<button class="chip" data-k="${esc(k)}">${esc(k)}: ${esc(v)} &times;</button>`).join('') + (ent.length ? '<span>Click a filter to remove it</span>' : '');
