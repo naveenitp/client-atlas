@@ -1,6 +1,6 @@
 # Client estate
 
-A web app over your client workbook. One row per client, merged from several tabs: version and patch, MySQL, server disk and RAM, active and LCO counts, CAS and payment gateways, V2 migration status, owners and feedback. It has a searchable list, an overview, a data-health page and editing that writes back to the right tab.
+A dashboard and client directory over your client workbook. One row per client, merged from several tabs: version and patch, MySQL, server disk and RAM, active and LCO counts, CAS and payment gateways, V2 migration status, owners and feedback. It opens on a dashboard (status, V2 migration progress, blockers, breakdowns), with a searchable client list, a data-health page and editing that writes back to the right tab.
 
 - `index.html`: the app, hosted on GitHub Pages
 - `Code.gs`: Google Apps Script, bound to your workbook

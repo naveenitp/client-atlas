@@ -4,70 +4,84 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Client estate</title>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#F5F6F3;--card:#fff;--ink:#1B2422;--mute:#66726E;--line:#D8DDD7;--teal:#0F6B63;--teal-soft:#DCEBE8;--red:#B23A48;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--paper:#141A19;--card:#1C2423;--ink:#E8EEEC;--mute:#93A29E;--line:#2C3735;--teal:#4DB6A9;--teal-soft:#21403C;--red:#E07A86;color-scheme:dark}}
+:root{--paper:#F3F4F1;--card:#fff;--ink:#17201E;--mute:#5F6B67;--line:#DCE0DA;--teal:#0E6B62;--teal-soft:#DDEBE8;--amber:#B7791F;--amber-soft:#F5E8D0;--red:#B23A48;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--paper:#121817;--card:#1A2220;--ink:#E8EEEC;--mute:#93A29E;--line:#2B3634;--teal:#4DB6A9;--teal-soft:#1F3D39;--amber:#E0A94F;--amber-soft:#3A2F18;--red:#E07A86;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-.wrap{max-width:1100px;margin:0 auto;padding:28px 20px 80px}
-.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
-h1{margin:0;font-size:32px;line-height:1.1;letter-spacing:-.02em}
-.sub{margin:4px 0 0;color:var(--mute)}
-.acts{display:flex;gap:8px;flex-wrap:wrap}
-.btn{border:1px solid var(--line);background:var(--card);padding:7px 14px;border-radius:6px}
+.top{position:sticky;top:0;z-index:4;background:var(--card);border-bottom:1px solid var(--line)}
+.top div.in{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:28px;height:58px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.brand b{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--teal);color:#fff;font-size:15px}
+.nav{display:flex;gap:4px;flex:1}
+.nav button{background:none;border:0;padding:8px 12px;border-radius:6px;color:var(--mute);font-weight:500}
+.nav button:hover{background:var(--paper)}.nav button.on{background:var(--teal-soft);color:var(--teal);font-weight:700}
+.acts{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);padding:7px 14px;border-radius:6px}.btn:hover{border-color:var(--mute)}
 .btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
-.btn.danger{color:var(--red)}
-.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin:24px 0 20px}
-.tabs button{background:none;border:0;padding:8px 0;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
-.tabs button.on{color:var(--ink);border-color:var(--teal);font-weight:700}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+h1{margin:0;font-size:30px;line-height:1.15;letter-spacing:-.02em}
+.sub{margin:4px 0 0;color:var(--mute);font-size:14px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--teal-soft);color:var(--teal)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:18px}
+.kpi{padding:16px 20px;border-right:1px solid var(--line)}.kpi:last-child{border-right:0}
+.kpi span{display:block;color:var(--mute);font-size:13px}.kpi b{display:block;font-size:30px;line-height:1.2;letter-spacing:-.02em}.kpi em{font-style:normal;color:var(--mute);font-size:12px}
+.g{display:grid;gap:18px;margin-bottom:18px}.g2{grid-template-columns:1.6fr 1fr}.g3{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+@media(max-width:800px){.g2{grid-template-columns:1fr}.kpi{border-bottom:1px solid var(--line)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.panel h3{margin:0 0 2px;font-size:15px}.panel>.sub{margin:0 0 14px}
+.big{font-size:42px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.seg{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:16px 0 10px}
+.seg i{display:block;height:100%}.seg .a{background:var(--teal)}.seg .b{background:var(--amber)}
+.lg{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute)}.lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.donut{display:flex;align-items:center;gap:22px}
+.ring{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ring div{width:82px;height:82px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:800;font-size:20px}
+.bar{display:grid;grid-template-columns:minmax(70px,40%) 1fr 34px;gap:10px;align-items:center;width:100%;background:none;border:0;padding:5px 0;text-align:left;font-size:14px}
+.bar>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr{background:var(--paper);border-radius:4px;height:9px;display:block}.tr i{display:block;height:100%;background:var(--teal);border-radius:4px;min-width:3px}
+.bar:hover .tr i{background:var(--ink)}.bar em{font-style:normal;color:var(--mute);text-align:right}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .tools input,.tools select,.field input,.field textarea,.conn input{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:8px 10px;min-width:0}
-.tools input{flex:1 1 220px}
-.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.tools input{flex:1 1 240px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center;font-size:13px;color:var(--mute)}
+.chip{border:1px solid var(--teal);background:var(--teal-soft);color:var(--teal);border-radius:99px;padding:2px 10px;font-size:13px}
+.tbox{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 table{border-collapse:collapse;width:100%}
-th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
-th{font-weight:500;color:var(--mute);font-size:13px}
-tbody tr{cursor:pointer}
-tbody tr:hover{background:var(--teal-soft)}
-tbody tr:last-child td{border-bottom:0}
+th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--line);white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+th{font-weight:500;color:var(--mute);font-size:13px;background:var(--paper)}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--teal-soft)}tbody tr:last-child td{border-bottom:0}
 td:first-child{font-weight:700}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
+.pill.ok{background:var(--teal-soft);color:var(--teal)}.pill.off{background:var(--line);color:var(--mute)}
+.ver{display:inline-block;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:0 7px;font-size:13px}.ver.v2{background:var(--teal-soft);border-color:transparent;color:var(--teal);font-weight:700}
+.tag{display:inline-block;background:var(--paper);border-radius:5px;padding:0 7px;font-size:13px;margin-right:4px}
 .empty{padding:40px;text-align:center;color:var(--mute)}
-.strip{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;background:var(--card);margin-bottom:28px}
-.strip div{flex:1 1 150px;padding:16px 20px;border-right:1px solid var(--line)}
-.strip div:last-child{border-right:0}
-.strip b{display:block;font-size:26px;line-height:1.2}
-.strip span{color:var(--mute);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px 36px}
-.grid h3{margin:0 0 10px;font-size:15px}
-.bar{display:grid;grid-template-columns:minmax(80px,38%) 1fr 28px;gap:10px;align-items:center;width:100%;background:none;border:0;padding:4px 0;text-align:left}
-.bar i{display:block;height:10px;background:var(--teal);border-radius:2px;min-width:3px}
-.bar:hover i{background:var(--ink)}
-.bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bar em{font-style:normal;color:var(--mute);text-align:right}
-#drawer{position:fixed;inset:0 0 0 auto;width:min(460px,100%);background:var(--card);border-left:1px solid var(--line);padding:24px;overflow-y:auto;transform:translateX(100%);transition:transform .2s;z-index:5}
+#scrim{position:fixed;inset:0;background:#0006;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}#scrim.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;inset:0 0 0 auto;width:min(520px,100%);background:var(--card);padding:22px 24px 28px;overflow-y:auto;transform:translateX(100%);transition:transform .22s;z-index:6;box-shadow:-8px 0 30px #0002}
 #drawer.open{transform:none}
-#drawer h2{margin:0 0 16px;font-size:22px}
-.field{display:block;margin-bottom:12px}
-.field span{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
-.field input,.field textarea{width:100%}
-.field textarea{min-height:80px;resize:vertical}
-.drow{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
-.conn{max-width:460px;margin:12vh auto 0}
-.conn label{display:block;margin-bottom:14px}
-.conn label span{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
-.conn input{width:100%}
+.dh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:6px}.dh h2{margin:0 0 6px;font-size:22px;line-height:1.2}
+.x{border:0;background:var(--paper);width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1}
+.grp{margin-top:22px}.grp h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:6px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.field{display:block}.field.wide{grid-column:1/-1}
+.field span{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}.field input,.field textarea{width:100%}
+.field input[readonly],.field textarea[readonly]{background:var(--paper);border-color:transparent}
+.field textarea{min-height:70px;resize:vertical}
+.drow{display:flex;gap:8px;margin-top:24px}
+.conn{max-width:440px;margin:12vh auto 0;padding:0 20px}.conn label{display:block;margin-bottom:14px}.conn label span{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}.conn input{width:100%}
 .msg{color:var(--red);min-height:22px}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
-#toast.on{opacity:1}
-@media (prefers-reduced-motion:reduce){#drawer,#toast{transition:none}}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}#toast.on{opacity:1}
+@media(max-width:640px){.top div.in{gap:10px;padding:0 12px}.brand span{display:none}.fg{grid-template-columns:1fr}.acts .btn:not(.pri){display:none}}
+@media (prefers-reduced-motion:reduce){#drawer,#toast,#scrim{transition:none}}
 </style>
 </head>
 <body>
-<div class="wrap" id="app"></div>
+<div id="app"></div>
+<div id="scrim"></div>
 <aside id="drawer" aria-label="Client details"></aside>
 <div id="toast" role="status"></div>
 <script>
@@ -77,17 +91,27 @@ const CONFIG = {
   token: 'vQKk3VneZe6DpWIXCW6NvcadxMhvLaGw6nf5uiNBe1w'   // VIEW_TOKEN
 };
 const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let S = {url:'', token:'', demo:false, headers:[], rows:[], canEdit:false, tab:'clients', q:'', f:{}};
+const num = v => { const n = parseFloat(String(v || '').replace(/,/g, '')); return isNaN(n) ? 0 : n; };
+const fmt = n => n.toLocaleString('en-IN');
+let S = {url:'', token:'', demo:false, headers:[], rows:[], canEdit:false, readonly:[], multi:[], health:{}, tab:'dashboard', q:'', f:{}, at:''};
+
+const GROUPS = [
+  ['Software', ['Current patch','Updated patch','V2 upgrade date','MySQL','Created','Stack']],
+  ['Servers', ['Disk type','Disk total','Disk free','RAM']],
+  ['Customers', ['LCO count','Agent','Case owner','Senior owner']],
+  ['CAS and payments', ['CAS','Payment gateway','Last reconciliation','Invoice format','CAF creation']],
+  ['V2 migration', ['Waiting for','Tentative upgrade','Migration remarks','V2 feedback']]
+];
 
 /* Demo data so you can look around before connecting your sheet */
-const DEMO = {canEdit:true,
-  headers:['Client','Status','Customer base','Server OS','vCPU','RAM (GB)','App version','CAS','Payment gateway','Notes'],
-  rows:[
-    {_row:2,Client:'Sunrise Cable',Status:'Live',"Customer base":'42000','Server OS':'Ubuntu 22.04','vCPU':'16','RAM (GB)':'64','App version':'4.2.1',CAS:'Verimatrix','Payment gateway':'Razorpay',Notes:'Primary DC in Hyderabad.'},
-    {_row:3,Client:'Metro Vision',Status:'Live',"Customer base":'18500','Server OS':'Ubuntu 20.04','vCPU':'8','RAM (GB)':'32','App version':'4.1.0',CAS:'Nagra','Payment gateway':'PayU',Notes:''},
-    {_row:4,Client:'Hill Broadband',Status:'Onboarding',"Customer base":'3200','Server OS':'Ubuntu 22.04','vCPU':'8','RAM (GB)':'16','App version':'4.2.1',CAS:'Verimatrix','Payment gateway':'Razorpay',Notes:'Go-live next month.'}
-  ]};
+const DEMO = (() => {
+  const d = [['Sunrise Cable','Key','V2','13.7','V2','Verimatrix, Nagra','Razorpay, PayU',42000,'Ubuntu','Aakash'],['Metro Vision','SME','V1','13.7','13.7','Gospell','Paytm',18500,'HDD','Shubam'],['Hill Broadband','SME','V1','13.7','','ABV, Kingvon','',3200,'HDD','Bala'],['Delta Net','Key','V2','13.5','V2','CDCAS, BITS','BillDesk',9800,'SSD','Aakash'],['Coast Digital','SME','V1','13.6','13.6','Ensurity','PayU',2100,'HDD','Shubam'],['Old Town Cable','SME','V1','13.7','','Gospell','',900,'HDD','Bala']];
+  const headers = ['Client','Category','Status','Current patch','Updated patch','CAS','Payment gateway','Stack','LCO count','Disk type','Agent','Waiting for'];
+  const rows = d.map((x, i) => ({_row:i + 2, Client:x[0], Category:x[1], Stack:x[2], 'Current patch':x[3], 'Updated patch':x[4], CAS:x[5], 'Payment gateway':x[6], 'LCO count':String(x[7]), 'Disk type':x[8], Agent:x[9], 'Waiting for':x[2] === 'V1' ? 'Hardware' : '', Status:x[4] ? 'Active' : 'Deactive'}));
+  return {headers, rows, canEdit:true, readonly:['Status','Stack'], multi:['CAS','Payment gateway'], health:{}};
+})();
 
 async function call(action, data = {}) {
   if (S.demo) return demoCall(action, data);
@@ -98,29 +122,34 @@ async function call(action, data = {}) {
 }
 function demoCall(action, d) {
   if (action === 'update') Object.assign(DEMO.rows.find(r => r._row == d.row), d.values);
-  if (action === 'add') DEMO.rows.push({_row:Math.max(...DEMO.rows.map(r => r._row)) + 1, ...d.values});
-  if (action === 'delete') DEMO.rows = DEMO.rows.filter(r => r._row != d.row);
-  return {headers:DEMO.headers, rows:DEMO.rows, canEdit:true};
+  if (action === 'add') DEMO.rows.push({_row:Math.max(...DEMO.rows.map(r => r._row)) + 1, Status:'Deactive', Stack:'V1', ...d.values});
+  return DEMO;
 }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2200); }
 
-/* Work out which columns are numbers or categories, whatever headers the sheet uses */
 function analyse() {
   const n = S.rows.length;
   return S.headers.map((name, i) => {
     const multi = S.multi.includes(name);
     const vals = S.rows.flatMap(r => String(r[name] ?? '').split(multi ? /\s*,\s*/ : /$^/)).map(t => t.trim()).filter(Boolean);
     const uniq = [...new Set(vals)];
-    const numeric = vals.length > 0 && !/version/i.test(name) && vals.every(v => /^-?[\d,]*\.?\d+$/.test(v));
-    const cat = multi || !numeric && i > 0 && uniq.length >= 2 && uniq.length <= 12 && (n <= 4 || uniq.length < n * .8) && !/note|comment|remark/i.test(name);
-    return {name, numeric, cat, uniq: uniq.sort(), sum: numeric ? vals.reduce((a, v) => a + parseFloat(v.replace(/,/g, '')), 0) : 0};
+    const numeric = vals.length > 0 && !/version|patch/i.test(name) && vals.every(v => /^-?[\d,]*\.?\d+$/.test(v));
+    const cat = multi || !numeric && i > 0 && uniq.length >= 2 && uniq.length <= 12 && (n <= 4 || uniq.length < n * .8) && !/note|comment|remark|feedback/i.test(name);
+    return {name, numeric, cat, uniq: uniq.sort()};
   });
 }
+const tally = (name, rows) => {
+  const m = {};
+  rows.forEach(r => { const ts = String(r[name] ?? '').split(S.multi.includes(name) ? /\s*,\s*/ : /$^/).map(t => t.trim()).filter(Boolean); (ts.length ? ts : ['(empty)']).forEach(v => m[v] = (m[v] || 0) + 1); });
+  return Object.entries(m).sort((a, b) => b[1] - a[1]);
+};
+const hit = (r, k, v) => S.multi.includes(k) ? String(r[k] ?? '').split(/\s*,\s*/).includes(v) : r[k] === v;
+const go = f => { S.f = f; S.q = ''; S.tab = 'clients'; body(); window.scrollTo(0, 0); };
 
 function connectScreen(msg = '') {
   let u = '', t = '';
   try { u = localStorage.getItem('ce_url') || ''; t = localStorage.getItem('ce_token') || ''; } catch (e) {}
-  $('#app').innerHTML = `<form class="conn" id="cf"><h1>Client estate</h1><p class="sub" style="margin-bottom:24px">Connect to your Google Sheet to see client servers, app versions, CAS and payment gateways in one place.</p>
+  $('#app').innerHTML = `<form class="conn" id="cf"><div class="brand" style="margin-bottom:18px"><b>C</b><span>Client estate</span></div><h1>Connect</h1><p class="sub" style="margin-bottom:24px">Enter your Web app URL and access token to see your clients.</p>
   <label><span>Web app URL</span><input name="url" value="${esc(u)}" placeholder="https://script.google.com/macros/s/.../exec" required></label>
   <label><span>Access token</span><input name="token" type="password" value="${esc(t)}" required></label>
   <p class="msg">${esc(msg)}</p>
@@ -138,13 +167,15 @@ function connectScreen(msg = '') {
 async function load() {
   const j = await call('read');
   S.headers = j.headers; S.rows = j.rows; S.canEdit = j.canEdit; S.readonly = j.readonly || []; S.multi = j.multi || []; S.health = j.health || {};
+  S.at = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
   shell(); body();
 }
 
 function shell() {
-  $('#app').innerHTML = `<header class="top"><div><h1>Client estate</h1><p class="sub">${S.rows.length} clients, ${S.canEdit ? 'edit access' : 'view only'}${S.demo ? ' (demo data)' : ''}</p></div>
-  <div class="acts"><button class="btn" id="rf">Refresh</button>${S.canEdit ? '<button class="btn pri" id="add">Add client</button>' : ''}${CONFIG.token ? (S.canEdit ? '' : '<button class="btn" id="unlock">Enable editing</button>') : '<button class="btn" id="out">Disconnect</button>'}</div></header>
-  <nav class="tabs"><button data-t="clients">Clients</button><button data-t="overview">Overview</button><button data-t="health">Data health</button></nav><main id="body"></main>`;
+  $('#app').innerHTML = `<header class="top"><div class="in"><div class="brand"><b>C</b><span>Client estate</span></div>
+  <nav class="nav"><button data-t="dashboard">Dashboard</button><button data-t="clients">Clients</button><button data-t="health">Data health</button></nav>
+  <div class="acts"><button class="btn" id="rf">Refresh</button>${S.canEdit ? '<button class="btn pri" id="add">Add client</button>' : ''}${CONFIG.token ? (S.canEdit ? '' : '<button class="btn" id="unlock">Enable editing</button>') : '<button class="btn" id="out">Disconnect</button>'}</div></div></header>
+  <main class="wrap" id="body"></main>`;
   $('#rf').onclick = () => load().then(() => toast('Refreshed'));
   if ($('#out')) $('#out').onclick = () => { try { localStorage.removeItem('ce_token'); } catch (e) {} S.demo = false; connectScreen(); };
   if ($('#unlock')) $('#unlock').onclick = async () => {
@@ -154,71 +185,111 @@ function shell() {
     catch (err) { S.token = old; toast('Invalid token'); }
   };
   if (S.canEdit) $('#add').onclick = () => drawer(null);
-  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.t; body(); });
+  $$('.nav button').forEach(b => b.onclick = () => { S.tab = b.dataset.t; body(); window.scrollTo(0, 0); });
 }
-
 function body() {
-  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
-  S.tab === 'clients' ? clients() : S.tab === 'health' ? health() : overview();
+  $$('.nav button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
+  ({dashboard, clients, health})[S.tab]();
 }
 
+/* ---------- Dashboard ---------- */
+const bars = (e, col, extra = {}, n = 8) => { e = e.slice(0, n); const max = e.length ? e[0][1] : 1;
+  return e.map(([v, c]) => `<button class="bar" data-f='${esc(JSON.stringify({...extra, [col]:v}))}'><span>${esc(v)}</span><span class="tr"><i style="width:${c / max * 100}%"></i></span><em>${fmt(c)}</em></button>`).join('') || '<p class="sub">No data yet.</p>'; };
+
+function dashboard() {
+  const R = S.rows, has = k => S.headers.includes(k);
+  const hasSt = has('Status');
+  const act = hasSt ? R.filter(r => r.Status === 'Active') : R, dea = R.length - act.length;
+  const v2 = act.filter(r => r.Stack === 'V2').length, pend = act.filter(r => r.Stack !== 'V2');
+  const pct = act.length ? Math.round(v2 / act.length * 100) : 0, apct = R.length ? Math.round(act.length / R.length * 100) : 0;
+  const lco = R.reduce((a, r) => a + num(r['LCO count']), 0);
+  const base = hasSt ? {Status:'Active'} : {};
+  const kpi = (l, v, n) => `<div class="kpi"><span>${l}</span><b>${v}</b><em>${n}</em></div>`;
+  const prefer = ['Category','Updated patch','MySQL','CAS','Payment gateway','Disk type','Case owner','Agent'];
+  const cats = analyse().filter(c => c.cat);
+  const picked = prefer.map(n => cats.find(c => c.name === n)).filter(Boolean);
+  const panels = (picked.length ? picked : cats.slice(0, 6)).map(c => `<section class="panel"><h3>${esc(c.name)}</h3><p class="sub">${hasSt ? 'Active clients' : 'All clients'}</p>${bars(tally(c.name, act), c.name, base)}</section>`).join('');
+  const block = tally('Waiting for', pend).filter(x => x[0] !== '(empty)');
+  const top = [...R].filter(r => num(r['LCO count']) > 0).sort((a, b) => num(b['LCO count']) - num(a['LCO count'])).slice(0, 8);
+  const topMax = top.length ? num(top[0]['LCO count']) : 1;
+  $('#body').innerHTML = `<div class="head"><div><h1>Dashboard</h1><p class="sub">${fmt(R.length)} clients across all tabs. Updated ${esc(S.at)}.</p></div><span class="badge">${S.canEdit ? 'Edit access' : 'View only'}${S.demo ? ' (demo data)' : ''}</span></div>
+  <div class="kpis">${kpi('Total clients', fmt(R.length), 'in the Clients tab')}${hasSt ? kpi('Active', fmt(act.length), apct + '% of clients') + kpi('Deactive', fmt(dea), 'crossed out or no patch') : ''}${kpi('On V2', fmt(v2), pct + '% of active')}${kpi('Pending V2', fmt(pend.length), 'active, still on V1')}${lco ? kpi('LCOs', fmt(lco), 'across clients') : ''}</div>
+  <div class="g g2"><section class="panel"><h3>V2 migration</h3><p class="sub">Active clients that have moved to V2</p><div class="big">${pct}%</div>
+    <div class="seg"><i class="a" style="width:${pct}%"></i><i class="b" style="width:${act.length ? 100 - pct : 0}%"></i></div>
+    <div class="lg"><span><i style="background:var(--teal)"></i>V2: ${fmt(v2)}</span><span><i style="background:var(--amber)"></i>Still on V1: ${fmt(pend.length)}</span></div></section>
+  ${hasSt ? `<section class="panel"><h3>Client status</h3><p class="sub">Active versus deactive</p><div class="donut"><div class="ring" style="background:conic-gradient(var(--teal) 0 ${apct}%,var(--line) 0)"><div>${apct}%</div></div>
+    <div class="lg" style="flex-direction:column;gap:8px"><span><i style="background:var(--teal)"></i>Active: ${fmt(act.length)}</span><span><i style="background:var(--line)"></i>Deactive: ${fmt(dea)}</span></div></div></section>` : ''}</div>
+  <div class="g g2"><section class="panel"><h3>What is holding up V2</h3><p class="sub">Active clients still on V1, by reason</p>${block.length ? bars(block, 'Waiting for', {...base, Stack:'V1'}) : '<p class="sub">No reasons recorded for pending clients.</p>'}</section>
+  <section class="panel"><h3>Largest clients</h3><p class="sub">By LCO count</p>${top.length ? top.map(r => `<button class="bar" data-r="${r._row}"><span>${esc(r.Client)}</span><span class="tr"><i style="width:${num(r['LCO count']) / topMax * 100}%"></i></span><em>${fmt(num(r['LCO count']))}</em></button>`).join('') : '<p class="sub">No LCO counts found.</p>'}</section></div>
+  <div class="g g3">${panels}</div>`;
+  $$('#body .bar').forEach(b => b.onclick = () => b.dataset.r ? drawer(+b.dataset.r) : go(JSON.parse(b.dataset.f)));
+}
+
+/* ---------- Clients ---------- */
+function cell(k, v) {
+  if (!v) return '<span class="sub">-</span>';
+  if (k === 'Status') return `<span class="pill ${v === 'Active' ? 'ok' : 'off'}">${esc(v)}</span>`;
+  if (/patch/i.test(k)) return `<span class="ver ${v === 'V2' ? 'v2' : ''}">${esc(v)}</span>`;
+  if (S.multi.includes(k)) { const t = String(v).split(/\s*,\s*/); return t.slice(0, 2).map(x => `<span class="tag">${esc(x)}</span>`).join('') + (t.length > 2 ? `<span class="sub">+${t.length - 2}</span>` : ''); }
+  return esc(v);
+}
 function clients() {
-  const cols = analyse().filter(c => c.cat).slice(0, 6);
-  $('#body').innerHTML = `<div class="tools"><input id="q" type="search" placeholder="Search any field" value="${esc(S.q)}" aria-label="Search clients">
-  ${cols.map(c => `<select data-c="${esc(c.name)}" aria-label="Filter by ${esc(c.name)}"><option value="">${esc(c.name)}: all</option>${c.uniq.map(v => `<option ${S.f[c.name] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`).join('')}</div><div class="tablebox" id="tb"></div>`;
+  const prefer = ['Status','Category','Stack','Updated patch','CAS','Payment gateway'];
+  const cats = analyse().filter(c => c.cat), cols = prefer.map(n => cats.find(c => c.name === n)).filter(Boolean);
+  $('#body').innerHTML = `<div class="head"><div><h1>Clients</h1><p class="sub" id="cnt"></p></div></div>
+  <div class="tools"><input id="q" type="search" placeholder="Search any field" value="${esc(S.q)}" aria-label="Search clients">
+  ${cols.map(c => `<select data-c="${esc(c.name)}" aria-label="Filter by ${esc(c.name)}"><option value="">${esc(c.name)}: all</option>${c.uniq.map(v => `<option ${S.f[c.name] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`).join('')}</div>
+  <div class="chips" id="chips"></div><div class="tbox" id="tb"></div>`;
   $('#q').oninput = e => { S.q = e.target.value; rows(); };
-  document.querySelectorAll('.tools select').forEach(s => s.onchange = () => { S.f[s.dataset.c] = s.value; rows(); });
+  $$('.tools select').forEach(s => s.onchange = () => { S.f[s.dataset.c] = s.value; rows(); });
   rows();
 }
-const hit = (r, k, v) => S.multi.includes(k) ? String(r[k] ?? '').split(/\s*,\s*/).includes(v) : r[k] === v;
 function rows() {
-  const q = S.q.toLowerCase(), h = S.headers.slice(0, 6);
-  const list = S.rows.filter(r => (!q || S.headers.some(k => String(r[k] ?? '').toLowerCase().includes(q))) && Object.entries(S.f).every(([k, v]) => !v || hit(r, k, v)));
-  $('#tb').innerHTML = list.length ? `<table><thead><tr>${h.map(k => `<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${list.map(r => `<tr tabindex="0" data-r="${r._row}">${h.map(k => `<td>${esc(r[k])}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<div class="empty">No clients match. Clear the search or filters to see everyone.</div>';
-  document.querySelectorAll('#tb tbody tr').forEach(tr => { tr.onclick = () => drawer(+tr.dataset.r); tr.onkeydown = e => { if (e.key === 'Enter') drawer(+tr.dataset.r); }; });
+  const q = S.q.toLowerCase(), h = S.headers.slice(0, 6), ent = Object.entries(S.f).filter(([, v]) => v);
+  const list = S.rows.filter(r => (!q || S.headers.some(k => String(r[k] ?? '').toLowerCase().includes(q))) && ent.every(([k, v]) => hit(r, k, v)));
+  $('#cnt').textContent = `${list.length} of ${S.rows.length} clients`;
+  $('#chips').innerHTML = ent.map(([k, v]) => `<button class="chip" data-k="${esc(k)}">${esc(k)}: ${esc(v)} &times;</button>`).join('') + (ent.length ? '<span>Click a filter to remove it</span>' : '');
+  $$('#chips .chip').forEach(c => c.onclick = () => { delete S.f[c.dataset.k]; clients(); });
+  $('#tb').innerHTML = list.length ? `<table><thead><tr>${h.map(k => `<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${list.map(r => `<tr tabindex="0" data-r="${r._row}">${h.map(k => `<td>${cell(k, r[k])}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<div class="empty">No clients match. Clear the search or filters to see everyone.</div>';
+  $$('#tb tbody tr').forEach(tr => { tr.onclick = () => drawer(+tr.dataset.r); tr.onkeydown = e => { if (e.key === 'Enter') drawer(+tr.dataset.r); }; });
 }
 
+/* ---------- Data health ---------- */
 function health() {
   const e = Object.entries(S.health);
-  $('#body').innerHTML = e.length ? e.map(([t, n]) => `<section style="margin-bottom:24px"><h3>${esc(t)}: ${n.length} names not matched to the Clients tab</h3><p class="sub">${n.map(esc).join('; ')}</p></section>`).join('') + '<p class="sub">Fix the spelling in that tab, or add the pair to ALIASES in Code.gs.</p>' : '<div class="empty">Every name matched a client.</div>';
+  const gaps = S.headers.map(k => [k, S.rows.filter(r => !String(r[k] ?? '').trim()).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  $('#body').innerHTML = `<div class="head"><div><h1>Data health</h1><p class="sub">Things to fix in the sheet so every client is complete.</p></div></div>
+  <div class="g g2"><section class="panel"><h3>Names that did not match</h3><p class="sub">Spelled differently from the Clients tab</p>${e.length ? e.map(([t, n]) => `<p style="margin:0 0 12px"><b>${esc(t)}</b> (${n.length})<br><span class="sub">${n.map(esc).join('; ')}</span></p>`).join('') + '<p class="sub">Fix the spelling in that tab, or add the pair to ALIASES in Code.gs.</p>' : '<p class="sub">Every name matched a client.</p>'}</section>
+  <section class="panel"><h3>Most empty fields</h3><p class="sub">Clients with no value, by column</p>${bars(gaps.map(([k, n]) => [k, n]), '', {}, 8).replace(/data-f='[^']*'/g, '')}</section></div>`;
 }
 
-function overview() {
-  const c = analyse(), nums = c.filter(x => x.numeric).slice(0, 3), cats = c.filter(x => x.cat);
-  const gaps = S.rows.filter(r => S.headers.some(k => !String(r[k] ?? '').trim())).length;
-  $('#body').innerHTML = `<div class="strip"><div><b>${S.rows.length}</b><span>Clients</span></div>
-  ${nums.map(x => `<div><b>${x.sum.toLocaleString()}</b><span>${esc(x.name)}, total</span></div>`).join('')}
-  <div><b>${gaps}</b><span>Clients with empty fields</span></div></div>
-  <div class="grid">${cats.map(col => {
-    const counts = {}; S.rows.forEach(r => { const ts = String(r[col.name] ?? '').split(S.multi.includes(col.name) ? /\s*,\s*/ : /$^/).map(t => t.trim()).filter(Boolean); (ts.length ? ts : ['(empty)']).forEach(v => counts[v] = (counts[v] || 0) + 1); });
-    const e = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 12), max = e[0][1];
-    return `<section><h3>${esc(col.name)}</h3>${e.map(([v, n]) => `<button class="bar" data-c="${esc(col.name)}" data-v="${esc(v)}" title="Show these clients"><span>${esc(v)}</span><span><i style="width:${n / max * 100}%"></i></span><em>${n}</em></button>`).join('')}</section>`;
-  }).join('')}</div>`;
-  document.querySelectorAll('.bar').forEach(b => b.onclick = () => { S.f = {[b.dataset.c]: b.dataset.v}; S.q = ''; S.tab = 'clients'; body(); });
-}
-
+/* ---------- Client details ---------- */
 function drawer(rowNum) {
   const r = rowNum ? S.rows.find(x => x._row === rowNum) : {};
-  const ro = S.canEdit ? '' : 'readonly';
-  $('#drawer').innerHTML = `<h2>${rowNum ? esc(r[S.headers[0]] || 'Client') : 'New client'}</h2><form id="df">
-  ${S.headers.map((k, i) => { const v = r[k] ?? '', ro = (!S.canEdit || S.readonly.includes(k) || (rowNum && i === 0)) ? 'readonly' : '', long = /note|spec|detail|comment|remark|feedback/i.test(k) || String(v).length > 60;
-    return `<label class="field"><span>${esc(k)}</span>${long ? `<textarea data-i="${i}" ${ro}>${esc(v)}</textarea>` : `<input data-i="${i}" value="${esc(v)}" ${ro}>`}</label>`; }).join('')}
-  <div class="drow">${S.canEdit ? `<button class="btn pri" type="submit">${rowNum ? 'Save changes' : 'Add client'}</button>` : ''}<button class="btn" type="button" id="cl">Close</button></div></form>`;
-  $('#drawer').classList.add('open');
-  $('#cl').onclick = closeDrawer;
+  const groups = [['Identity', ['Client','Category','Status']], ...GROUPS].map(([t, ks]) => [t, ks.filter(k => S.headers.includes(k))]);
+  const used = new Set(groups.flatMap(g => g[1]));
+  const rest = S.headers.filter(k => !used.has(k));
+  if (rest.length) groups.push(['Other', rest]);
+  const field = k => {
+    const i = S.headers.indexOf(k), v = r[k] ?? '', ro = (!S.canEdit || S.readonly.includes(k) || (rowNum && k === S.headers[0])) ? 'readonly' : '';
+    const long = /remark|feedback|note|comment|waiting/i.test(k) || String(v).length > 50;
+    return `<label class="field${long ? ' wide' : ''}"><span>${esc(k)}</span>${long ? `<textarea data-i="${i}" ${ro}>${esc(v)}</textarea>` : `<input data-i="${i}" value="${esc(v)}" ${ro}>`}</label>`;
+  };
+  $('#drawer').innerHTML = `<div class="dh"><div><h2>${rowNum ? esc(r.Client) : 'New client'}</h2>${r.Status ? cell('Status', r.Status) : ''}</div><button class="x" id="cl" aria-label="Close">&times;</button></div>
+  <form id="df">${groups.filter(g => g[1].length).map(([t, ks]) => `<div class="grp"><h4>${esc(t)}</h4><div class="fg">${ks.map(field).join('')}</div></div>`).join('')}
+  <div class="drow">${S.canEdit ? `<button class="btn pri" type="submit">${rowNum ? 'Save changes' : 'Add client'}</button>` : ''}<button class="btn" type="button" id="cl2">Close</button></div></form>`;
+  $('#drawer').classList.add('open'); $('#scrim').classList.add('on');
+  $('#cl').onclick = $('#cl2').onclick = closeDrawer;
   $('#df').onsubmit = async e => {
     e.preventDefault();
-    const values = {}; document.querySelectorAll('#df [data-i]').forEach(el => { const k = S.headers[el.dataset.i], v = el.value.trim(); if (!rowNum || v !== String(r[k] ?? '').trim()) values[k] = v; });
+    const values = {}; $$('#df [data-i]').forEach(el => { const k = S.headers[el.dataset.i], v = el.value.trim(); if (!rowNum || v !== String(r[k] ?? '').trim()) values[k] = v; });
     if (rowNum && !Object.keys(values).length) return closeDrawer();
     try { await call(rowNum ? 'update' : 'add', {row:rowNum, values}); closeDrawer(); await load(); toast(rowNum ? 'Changes saved' : 'Client added'); }
     catch (err) { toast('Save failed: ' + err.message); }
   };
-  if ($('#del')) $('#del').onclick = async () => {
-    if ($('#del').dataset.sure !== '1') { $('#del').dataset.sure = '1'; $('#del').textContent = 'Click again to delete'; return; }
-    try { await call('delete', {row:rowNum}); closeDrawer(); await load(); toast('Client deleted'); } catch (err) { toast('Delete failed: ' + err.message); }
-  };
 }
-function closeDrawer() { $('#drawer').classList.remove('open'); }
+function closeDrawer() { $('#drawer').classList.remove('open'); $('#scrim').classList.remove('on'); }
+$('#scrim').onclick = closeDrawer;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
 
 if (CONFIG.url && CONFIG.token) {
